@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pageant Screen</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@900&family=Great+Vibes&family=Cormorant+Garamond:wght@700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{--a:#12062e;--b:#5a1e96;--c:#f6d27a;height:100cqh;overflow:hidden;background:#000;color:#fff;font-family:Montserrat,sans-serif;text-align:center}
+body[data-theme=ruby]{--a:#24030b;--b:#a1123a}body[data-theme=sapphire]{--a:#020f2b;--b:#0b5fb8;--c:#dcecff}body[data-theme=emerald]{--a:#021c16;--b:#0b7a5b}body[data-theme=rose]{--a:#2b0a22;--b:#c2447f;--c:#ffe3d1}
+#bg,#bg>*{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#bg{background:radial-gradient(ellipse at 50% 35%,var(--b),var(--a) 75%)}
+#rays{position:fixed;left:50%;top:38%;width:220cqmax;height:220cqmax;translate:-50% -50%;background:repeating-conic-gradient(#fff1 0 4deg,#0000 4deg 18deg);-webkit-mask:radial-gradient(#000,#0000 65%);animation:spin 70s linear infinite}
+.p{position:fixed;bottom:-2cqh;width:.6cqmin;height:.6cqmin;border-radius:50%;background:var(--c);box-shadow:0 0 2cqmin var(--c);animation:up linear infinite}
+.logo{position:fixed;top:3cqh;height:15cqh;left:3cqw}#l2{left:auto;right:3cqw}.logo:not([src]){display:none}
+#hero{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.8s}
+#hero svg{width:46cqh;filter:drop-shadow(0 0 4cqh var(--c));animation:float 4s ease-in-out infinite alternate}
+h1,h2,h3{font-family:Cinzel,serif;font-weight:900;color:var(--c);text-shadow:0 .5cqh 2cqh #000a}
+h1{font-size:min(5.5cqw,10cqh)}#sub{font-size:2.6cqh;margin-top:1cqh}
+body[data-view=score] #hero{translate:0 -13cqh;scale:.82}
+body[data-view=card] #hero,body[data-view=rank] #hero,body[data-view=winner] #hero{opacity:0}
+.in{animation:in .8s cubic-bezier(.2,.9,.2,1) both}
+.wrap{position:fixed;left:3cqw;right:3cqw;bottom:4cqh}
+.seg{font:600 1.8cqw Cinzel,serif;color:var(--c);margin-bottom:1cqh;text-shadow:0 0 1cqw #000}
+.bar{display:flex;gap:.6cqw;padding:.8cqw;background:linear-gradient(#15151de6,#3a3a46e6);border:2px solid var(--c);border-radius:1cqw}
+.pic{width:12cqw;height:13cqw}.pic img,.big img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pic,.big .ph,.av{background:#0007;border-radius:.6cqw;overflow:hidden}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.nm{display:flex;gap:1.5cqw;align-items:baseline;text-align:left;font-size:1.3cqw}.nm b{font-size:2.2cqw;text-transform:uppercase}
+.js{display:flex}.js div{flex:1;min-width:0}.js img{width:4.6cqw;height:4.6cqw;object-fit:cover;border-radius:.5cqw;background:#0008}
+.js small{display:block;font-size:.85cqw;white-space:nowrap;overflow:hidden}.js strong{font-size:2.5cqw;font-weight:500}
+.av{width:13cqw;display:flex;flex-direction:column;justify-content:center;font-size:1.2cqw}.av strong{font-size:3.8cqw;color:var(--c)}
+.big{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqh;font-size:3cqh}
+.big .ph{width:38cqh;height:50cqh;border:.5cqh solid var(--c);box-shadow:0 0 8cqh var(--c)}.big h2{font-size:7cqh}.big h3{font-size:8cqh}
+.row{display:flex;align-items:center;gap:2cqw;width:64cqw;padding:1cqh 2cqw;background:#000a;border-left:.6cqw solid var(--c);text-align:left}
+.row img{width:9cqh;height:9cqh;object-fit:cover;border-radius:50%;background:#fff2}.row b{flex:1}
+.f{position:fixed;top:-3cqh;width:1cqh;height:2cqh;animation:fall linear infinite}
+@keyframes spin{to{rotate:1turn}}@keyframes up{to{translate:0 -105cqh;opacity:0}}@keyframes fall{to{translate:0 108cqh;rotate:3turn}}
+@keyframes float{to{translate:0 -2cqh}}@keyframes in{from{opacity:0;translate:0 12cqh}}
+</style>
+<body>
+<div id="bg"></div><div id="rays"></div><div id="fx"></div>
+<img class="logo" id="l1" alt=""><img class="logo" id="l2" alt="">
+<div id="hero">
+<svg viewBox="0 0 200 172"><defs><linearGradient id="d" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#8fd8ff"/><stop offset="1" stop-color="#d9b8ff"/></linearGradient><clipPath id="g"><path d="M55 62H145L182 92 100 170 18 92Z"/></clipPath></defs>
+<path fill="#ffb9dd" stroke="#fff" d="M38 54 32 22 50 36 64 8 78 36 96 22 90 54Z"/><path fill="#f6c95c" stroke="#fff" d="M110 54 106 14 121 32 136 6 151 32 166 14 162 54Z"/>
+<g clip-path="url(#g)"><path fill="url(#d)" d="M0 60H200V172H0Z"/><rect y="40" width="22" height="160" fill="#fff" transform="skewX(-20)"><animate attributeName="x" values="-40;300;300" dur="3.5s" repeatCount="indefinite"/></rect></g>
+<path fill="none" stroke="#fff" stroke-width="1.5" d="M55 62H145L182 92 100 170 18 92ZM18 92H182M55 62 65 92 100 62 135 92 145 62M65 92 100 170 135 92"/></svg>
+<h1 id="title"></h1><p id="sub"></p></div>
+<div id="ov"></div>
+<script src="shared.js"></script>
+<script src="lux.js"></script>
+<script>
+const $=i=>document.getElementById(i);let last='',shown='',bgKey;
+for(let i=0;i<40;i++)$('fx').insertAdjacentHTML('beforeend',`<i class="p" style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:-${Math.random()*10}s"></i>`);
+function draw(s){
+ lux(s);document.body.dataset.theme=s.theme;document.body.dataset.view=s.view;
+ $('title').textContent=s.title;$('sub').textContent=s.sub;$('l1').dataset.id=s.schoolLogo;$('l2').dataset.id=s.collegeLogo;
+ if(bgKey!==s.bg+'|'+s.bgImg){bgKey=s.bg+'|'+s.bgImg;$('bg').innerHTML=s.bg?`<video src="${esc(s.bg)}" autoplay muted loop playsinline></video>`:s.bgImg?`<img data-id="${s.bgImg}" alt="">`:''}
+ const c=s.cands.find(x=>x.id===s.cur),key=[s.view,s.cur,s.rankCat,s.segment,s.rankMode,s.topN].join(),a=key!==shown?'in':'';shown=key;
+ const img=id=>`<img data-id="${id}" alt="">`,num=v=>v==null?'–':v.toFixed(2);let h='';
+ if(s.view=='score'&&c){const o=s.scores[s.segment+'|'+c.id]||{};
+  h=`<div class="wrap ${a}"><div class="seg">${esc(s.segment)}</div><div class="bar"><div class="pic">${img(c.img)}</div><div class="mid"><div class="nm"><b>${esc(c.name)}</b><span>No. ${esc(c.num)}</span><span>${esc(c.year)}</span></div><div class="js">${s.judges.map(j=>`<div>${img(j.img)}<small>${esc(j.name)}</small><strong>${o[j.id]??'–'}</strong></div>`).join('')}</div></div><div class="av">Average<strong>${num(avg(s,c.id))}</strong></div></div></div>`}
+ if((s.view=='card'||s.view=='winner')&&c)h=`<div class="big ${a}">${s.view=='winner'?`<h3>${esc(c.cat)} Winner</h3>`:''}<div class="ph">${img(c.img)}</div><h2>${esc(c.name)}</h2><p>Candidate No. ${esc(c.num)}, ${esc(c.year)}</p></div>`;
+ if(s.view=='rank'){const f=s.rankMode=='overall'?overall:avg,top=s.cands.filter(x=>x.cat==s.rankCat&&f(s,x.id)!=null).sort((x,y)=>f(s,y.id)-f(s,x.id)).slice(0,+s.topN||5),cols=Math.ceil(top.length/5)||1,rows=Math.ceil(top.length/cols)||1;
+  h=`<div class="big ${a}"><h2>Top ${top.length} ${esc(s.rankCat)}</h2><p>${s.rankMode=='overall'?'Overall':esc(s.segment)}</p><div class="list" style="--h:min(${Math.min(11,60/rows)}cqh,7cqw);grid-template-rows:repeat(${rows},auto);grid-template-columns:repeat(${cols},1fr)">${top.map((x,i)=>`<div class="row"><h2>${i+1}</h2>${img(x.img)}<b>${esc(x.name)}<br><small>${esc(x.year)}</small></b><h2>${num(f(s,x.id))}</h2></div>`).join('')}</div></div>`}
+ if(s.view=='winner')for(let i=0;i<90;i++)h+=`<i class="f" style="left:${i*37%100}%;background:hsl(${i%2?45:i*29},90%,65%);animation-duration:${3+i%5}s;animation-delay:-${i%7}s"></i>`;
+ $('ov').innerHTML=h;hydrate()}
+async function tick(){try{const s=await load(),j=JSON.stringify(s);if(j!==last){last=j;draw(s)}}catch(e){}setTimeout(tick,await ready?300:1000)}
+tick();
+const full=()=>document.documentElement.requestFullscreen();ondblclick=full;onkeydown=e=>e.key=='f'&&full();
+</script>

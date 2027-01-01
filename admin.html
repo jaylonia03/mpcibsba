@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live Scorer</title>
+<style>
+body{font:15px system-ui,sans-serif;background:#160c2e;color:#fff;max-width:900px;margin:auto;padding:16px}
+input,select,button{font:inherit;padding:8px;margin:3px;border-radius:6px;border:1px solid #8876b5;background:#fff;color:#111}
+button{cursor:pointer;background:#f6d27a;border:0;font-weight:700}
+section{background:#26184a;padding:14px;border-radius:10px;margin:12px 0}
+label{display:inline-block;margin:4px}.sc{width:80px;font-size:22px}#st{position:sticky;top:0;background:#000;padding:8px}
+</style>
+<div id="gate"><h2>Live Scorer Login</h2><input id="pw" type="password" placeholder="Password"><button id="go">Log in</button><p id="err"></p></div>
+<div id="app" hidden><div id="st">Ready</div><p><a href="index.html" target="screen" style="color:#f6d27a">Open big screen</a></p><section id="live"></section><section id="setup"></section></div>
+<script src="shared.js"></script>
+<script>
+const $=i=>document.getElementById(i);let s,pw,t,chain=Promise.resolve();
+const st=m=>$('st').textContent=m,names={main:'Main screen',score:'Live score',card:'Candidate',rank:'Top ranking',winner:'Winner'};
+function push(){clearTimeout(t);st('Saving…');t=setTimeout(()=>{const v=JSON.stringify(s);chain=chain.then(()=>write('state',v,pw)).then(()=>st('Saved. Naka-show: '+names[s.view]),()=>st('HINDI na-save. Check internet or storage.'))},200)}
+const opt=(list,v)=>list.map(x=>{const[k,n]=[].concat(x);return`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(n??k)}</option>`}).join('');
+const inp=(a,v,p)=>`<input ${a} value="${esc(v)}" placeholder="${p}">`;
+const file=a=>`<input type="file" accept="image/*" ${a}>`;
+function live(){const o=s.scores[s.segment+'|'+s.cur]||{};
+$('live').innerHTML=`<h2>Live control</h2><label>Segment ${inp('data-k="segment"',s.segment,'Segment')}</label><br>
+<button data-do="prev">Previous</button><select data-k="cur">${opt(s.cands.map(c=>[c.id,`#${c.num} ${c.name} (${c.cat})`]),s.cur)}</select><button data-do="next">Next</button><br>
+${s.judges.map(j=>`<label>${esc(j.name)}<br><input class="sc" type="number" min="0" max="10" step="0.1" data-sc="${j.id}" value="${o[j.id]??''}"></label>`).join('')}<br>
+<button data-view="score">Show live score</button><button data-view="card">Show candidate</button><button data-view="winner">Show as winner</button><br>
+<select data-k="rankCat">${opt(s.cats,s.rankCat)}</select><select data-k="rankMode">${opt([['segment','Top sa segment'],['overall','Top overall']],s.rankMode)}</select> Top <input data-k="topN" type="number" min="1" max="20" size="3" value="${s.topN}"><button data-view="rank">Show Top</button><br>
+<button data-view="main">Hide, balik sa main screen</button><button data-do="clear">Clear this score</button>`}
+function setup(){
+$('setup').innerHTML=`<h2>Event settings</h2>${inp('data-k="title"',s.title,'Event title')}${inp('data-k="sub"',s.sub,'Subtitle')}
+<label>Color <select data-k="theme">${opt(['royal','ruby','sapphire','emerald','rose'],s.theme)}</select></label><br>
+<label>School logo ${file('data-k="schoolLogo"')}</label><label>College logo ${file('data-k="collegeLogo"')}</label><br>
+<label>Background image ${file('data-k="bgImg"')}</label><button data-do="nobg">Remove background</button><br>
+<label>Background video file name ${inp('data-k="bg"',s.bg,'bg.mp4')}</label>
+<h3>Screen size</h3><label>Hugis <select data-k="ratio">${opt([['auto','Auto (sakto sa window)'],['16/9','Wide 16:9'],['4/3','Pa-box 4:3'],['5/4','Pa-box 5:4'],['1/1','Square'],['custom','Custom']],s.ratio)}</select></label>
+<label>Custom width ${inp('data-k="cw" size="5"',s.cw,'Width')}</label><label>Custom height ${inp('data-k="ch" size="5"',s.ch,'Height')}</label>
+<label>Segment sa main screen <select data-k="showSeg">${opt([['yes','Ipakita'],['no','Itago']],s.showSeg)}</select></label><br>
+${[['zd','Diamond size'],['zc','Crown size'],['zt','Title size'],['zl','Logo size'],['zb','Score bar size'],['y','Baba ng main'],['zs','Screen size']].map(([k,n])=>`<label>${n}<br><input type="range" data-k="${k}" min="${k=='y'?0:50}" max="${k=='y'?30:k=='zs'?100:150}" value="${s[k]}"></label>`).join('')}<h3>Crowns</h3>${s.crowns.map((c,i)=>`<div data-list="crowns" data-i="${i}"><select data-f="type">${opt([['female','Pambabae'],['male','Panlalaki'],['lgbt','LGBTQ+']],c.type)}</select> sariling crown PNG ${file('data-f="img"')}<button data-do="del">Delete</button></div>`).join('')}<button data-do="crowns">Add crown</button>
+<h3>Candidate categories</h3>${s.cats.map((c,i)=>`<div>${inp(`data-cat="${i}"`,c,'Category name')}<button data-do="delcat" data-i="${i}">Delete</button></div>`).join('')}<button data-do="addcat">Add category</button>
+<h3>Candidates</h3>${s.cands.map((c,i)=>`<div data-list="cands" data-i="${i}">${inp('data-f="num" size="3"',c.num,'No.')}${inp('data-f="name"',c.name,'Name')}${inp('data-f="year" size="10"',c.year,'Year level')}<select data-f="cat">${opt(s.cats,c.cat)}</select>${file('data-f="img"')}${c.img?'may photo ':''}<button data-do="del">Delete</button></div>`).join('')}<button data-do="cands">Add candidate</button>
+<h3>Judges</h3>${s.judges.map((j,i)=>`<div data-list="judges" data-i="${i}">${inp('data-f="name"',j.name,'Judge name')}${file('data-f="img"')}${j.img?'may photo ':''}<button data-do="del">Delete</button></div>`).join('')}<button data-do="judges">Add judge</button>`}
+const shrink=(f,max)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/webp',.82))};i.onerror=no;i.src=URL.createObjectURL(f)});
+$('app').oninput=e=>{const el=e.target,id=el.dataset.sc;if(el.type=='range'){s[el.dataset.k]=+el.value;return push()}if(!id)return;const o=s.scores[s.segment+'|'+s.cur]??={},v=e.target.value;
+ if(v==='')delete o[id];else{o[id]=Math.min(10,Math.max(0,+v));if(+v>10||+v<0)e.target.value=o[id]}push()};
+$('app').onchange=async e=>{const el=e.target,d=el.dataset,row=el.closest('[data-list]');if(d.sc||el.type=='range')return;
+ if(d.cat!=null){const old=s.cats[d.cat],v=el.value.trim();if(!v||s.cats.includes(v)){el.value=old;return}s.cats[d.cat]=v;s.cands.forEach(c=>{if(c.cat===old)c.cat=v});if(s.rankCat===old)s.rankCat=v;setup();push();return live()}
+ const obj=row?s[row.dataset.list][row.dataset.i]:s,k=d.f||d.k;
+ if(el.type=='file'){if(!el.files[0])return;try{st('Uploading…');const data=await shrink(el.files[0],k=='bgImg'?1600:500),id='i'+Date.now();await write(id,data,pw);cache[id]=data;obj[k]=id}catch(x){return st('Upload failed. Try mas maliit na image.')}}
+ else obj[k]=el.value;
+ if(d.k=='cur')s.view='main';push();live()};
+$('app').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{view,do:act}=b.dataset;
+ if(view)s.view=view;
+ else if(act=='prev'||act=='next'){const n=s.cands.length;if(!n)return;const i=s.cands.findIndex(c=>c.id==s.cur);s.cur=s.cands[(i+(act=='next'?1:n-1))%n].id;s.view='main'}
+ else if(act=='clear'){if(b.textContent!='Click ulit to clear')return b.textContent='Click ulit to clear';delete s.scores[s.segment+'|'+s.cur]}
+ else if(act=='addcat'){let n=s.cats.length+1;while(s.cats.includes('Category '+n))n++;s.cats.push('Category '+n);setup()}
+ else if(act=='delcat'){const c=s.cats[b.dataset.i];if(s.cats.length<2||s.cands.some(x=>x.cat===c))return st('Hindi ma-delete: may candidate pa dito, o isa na lang ang category.');s.cats.splice(b.dataset.i,1);if(s.rankCat===c)s.rankCat=s.cats[0];setup()}
+ else if(act=='nobg'){s.bg=s.bgImg='';setup()}
+ else if(act=='del'){if(b.textContent=='Delete')return b.textContent='Sure?';const r=b.closest('[data-list]');s[r.dataset.list].splice(r.dataset.i,1);setup()}
+ else{const id=act[0]+Date.now();s[act].push(act=='crowns'?{type:'female',img:''}:act=='cands'?{id,num:String(s.cands.length+1),name:'New candidate',year:'1st Year',cat:s.cats[0],img:''}:{id,name:'New judge',img:''});setup()}
+ push();live()};
+async function enter(p){try{if(!await login(p))return $('err').textContent='Mali ang password, o wala pang ADMIN_PASSWORD sa Vercel.';s=await load();pw=p;sessionStorage.setItem('pw',p);$('gate').hidden=true;$('app').hidden=false;live();setup()}catch(e){$('err').textContent='Hindi maka-connect. Check internet at Redis setup.'}}
+$('go').onclick=()=>enter($('pw').value);$('pw').onkeydown=e=>e.key=='Enter'&&enter($('pw').value);
+if(sessionStorage.getItem('pw'))enter(sessionStorage.getItem('pw'));
+</script>
