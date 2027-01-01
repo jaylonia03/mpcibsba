@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live Scorer</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui,sans-serif;background:#120a24;color:#fff;max-width:760px;margin:auto;padding:0 10px 80px}
+header{position:sticky;top:0;background:#120a24;padding:8px 0;z-index:1}#st{font-size:13px;color:#f6d27a;margin-bottom:6px}
+nav,.chips{display:flex;gap:6px;overflow-x:auto}
+button,input,select{font:inherit;border-radius:10px;border:1px solid #4b3a75;padding:11px;background:#2a1c4d;color:#fff}
+button{cursor:pointer;white-space:nowrap}button.on{background:#f6d27a;color:#1a0f33;font-weight:700}
+input,select{width:100%;min-width:0}input[type=range]{padding:0}
+.card{background:#1e1340;border:1px solid #35275e;border-radius:14px;padding:12px;margin:10px 0}
+h3{margin:0 0 10px;font-size:14px;color:#f6d27a}label{display:block;font-size:12px;color:#bba9ea}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.row{display:flex;gap:6px;align-items:center;margin:6px 0}.sc{font-size:26px;text-align:center}
+.th{width:48px;height:48px;flex:none;object-fit:cover;border-radius:10px;background:#0006}
+footer{position:fixed;bottom:0;left:0;right:0;padding:10px;background:#120a24ee;text-align:center}footer button{width:100%;max-width:740px;background:#a3203a}
+.go{width:100%;font-size:18px;padding:16px}summary{cursor:pointer;font-weight:700;color:#f6d27a}.wide{overflow-x:auto}.tb{width:100%;border-collapse:collapse;font-size:12px}.tb td,.tb th{border-bottom:1px solid #35275e;padding:5px;text-align:left}
+</style>
+<div id="gate"><div class="card"><h3>Live Scorer Login</h3><input id="pw" type="password" placeholder="Password"><p><button id="go" class="on">Log in</button></p><p id="err"></p></div></div>
+<div id="app" hidden><header><div>Nasa screen ngayon: <b id="now"></b></div><div id="st">Ready</div><nav id="nav"></nav></header><p><a href="index.html" target="screen" style="color:#f6d27a">Open big screen</a></p><main id="main"></main><footer><button data-view="main">Hide, balik sa main screen</button></footer></div>
+<script src="shared.js"></script>
+<script>
+const $=i=>document.getElementById(i);let s,pw,t,tab='Score',openI=0,chain=Promise.resolve();
+const st=m=>$('st').textContent=m,names={main:'Main screen',score:'Live score',card:'Candidate',rank:'Top ranking',winner:'Winner',tally:'Scoreboard'};
+function push(){clearTimeout(t);st('Saving…');t=setTimeout(()=>{const v=JSON.stringify(s);chain=chain.then(()=>write('state',v,pw)).then(()=>st('Saved. Naka-show: '+names[s.view]),()=>st('HINDI na-save. Check internet or storage.'))},200)}
+const opt=(l,v)=>l.map(x=>{const[k,n]=[].concat(x);return`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(n??k)}</option>`}).join('');
+const inp=(a,v,p='')=>`<input ${a} value="${esc(v)}" placeholder="${p}">`,sel=(a,l,v)=>`<select ${a}>${opt(l,v)}</select>`;
+const field=(n,h)=>`<label>${n}${h}</label>`,card=(h,b,a='')=>`<div class="card" ${a}><h3>${h}</h3>${b}</div>`;
+const file=a=>`<input type="file" accept="image/*" ${a}>`,thumb=id=>`<img class="th" data-id="${id||''}" alt="">`;
+const btn=(a,n,on)=>`<button ${a} class="${on?'on':''}">${n}</button>`,fmt=v=>v==null?'–':v.toFixed(2);
+const pages={
+Score(){const o=s.scores[s.segment+'|'+s.cur]||{},c=s.cands.find(x=>x.id===s.cur),done=id=>Object.keys(s.scores[s.segment+'|'+id]||{}).length?'✓ ':'';
+return card('Segment',`<div class="chips">${s.segments.map(g=>btn(`data-seg-pick="${esc(g.n)}"`,esc(g.n),g.n===s.segment)).join('')}</div>`)
++card('Candidate (✓ = may score na)',`<div class="row">${thumb(c?.img)}<div><b style="font-size:20px">${c?`#${esc(c.num)} ${esc(c.name)}`:'Pumili'}</b><br><small>${esc(c?.cat)} ${esc(c?.year)}</small></div></div><div class="row">${btn('data-do="prev"','‹')}${sel('data-k="cur"',s.cands.map(c=>[c.id,`${done(c.id)}#${c.num} ${c.name} (${c.cat})`]),s.cur)}${btn('data-do="next"','›')}</div>`)
++card('Scores para sa '+esc(s.segment),`<div class="grid">${s.judges.map(j=>field(esc(j.name),`<input class="sc" inputmode="decimal" type="number" min="0" max="10" step="0.1" data-sc="${j.id}" value="${o[j.id]??''}">`)).join('')}</div><p>Average: <b id="av">${fmt(avg(s,s.cur))}</b></p><button class="on go" data-view="score">▶ Ipakita ang score</button><div class="grid">${btn('data-do="next"','Susunod na candidate ›')}${btn('data-view="card"','Ipakita ang candidate')}${btn('data-do="clear"','Clear score')}</div>`)},
+Results(){return card('Scoreboard: lahat ng segment',`<div class="grid">${field('Sino',sel('data-k="tallyCat"',[['all','Lahat'],...s.cats.map(c=>[c,c])],s.tallyCat))}${field('Ayos',sel('data-k="tallySort"',[['rank','Naka-rank'],['num','By candidate number']],s.tallySort))}${field('Ilan (0 = lahat)',inp('data-k="tallyN" type="number" min="0"',s.tallyN))}</div><small>Segments na isasama (tap para alisin o ibalik)</small><div class="chips">${s.segments.map(g=>btn(`data-do="segoff" data-n="${esc(g.n)}"`,esc(g.n),!s.tallyOff.includes(g.n))).join('')}</div><p><button class="on go" data-view="tally">▶ Ipakita ang scoreboard</button></p><div class="wide">${tallyHTML(s)}</div>`)
++card('Top ranking (may photos)',`<div class="grid">${field('Uri',sel('data-k="rankMode"',[['segment','Top sa '+s.segment],['overall','Top overall']],s.rankMode))}${field('Category',sel('data-k="rankCat"',s.cats,s.rankCat))}${field('Ilan',inp('data-k="topN" type="number" min="1" max="20"',s.topN))}</div><button class="on go" data-view="rank">▶ Ipakita ang Top</button>`)},
+Candidates(){return s.cands.map((c,i)=>`<details class="card" data-list="cands" data-i="${i}" ${i==openI?'open':''}><summary>#${esc(c.num)} ${esc(c.name)} (${esc(c.cat)})</summary><div class="row">${thumb(c.img)}${inp('data-f="name"',c.name,'Name')}</div><div class="grid">${field('Number',inp('data-f="num"',c.num))}${field('Year level',inp('data-f="year"',c.year))}${field('Category',sel('data-f="cat"',s.cats,c.cat))}${field('Photo',file('data-f="img"'))}</div>${btn('data-do="del"','Delete')}</details>`).join('')+btn('data-do="cands"','+ Add candidate',1)
++card('Categories',s.cats.map((c,i)=>`<div class="row">${inp(`data-cat="${i}"`,c)}${btn(`data-do="delcat" data-i="${i}"`,'Delete')}</div>`).join('')+btn('data-do="addcat"','+ Add category'))},
+Judges(){return s.judges.map((j,i)=>card('Judge '+(i+1),`<div class="row">${thumb(j.img)}${inp('data-f="name"',j.name,'Name')}</div>${field('Photo',file('data-f="img"'))}<p>${btn('data-do="del"','Delete')}</p>`,`data-list="judges" data-i="${i}"`)).join('')+btn('data-do="judges"','+ Add judge',1)},
+Segments(){return card('Segments at percentage',s.segments.map((g,i)=>`<div class="row" data-list="segments" data-i="${i}">${inp(`data-seg="${i}"`,g.n,'Segment')}${inp('data-f="a" style="width:70px"',g.a||'',abbr(g))}${inp('data-f="p" type="number" min="0" max="100" style="width:80px"',g.p)}%${btn(`data-do="delseg" data-i="${i}"`,'✕')}</div>`).join('')+`<p>Total: <b id="tot"></b></p>`+btn('data-do="addseg"','+ Add segment',1))
++card('Formula',field('Overall score',sel('data-k="formula"',[['weighted','May percentage bawat segment'],['simple','Pantay lahat ng segment']],s.formula))+field('Average ng judges',sel('data-k="trim"',[['no','Isama lahat ng judge'],['yes','Tanggalin ang pinakamataas at pinakamababa']],s.trim))+'<p><small>Overall = (average × %) ng bawat segment na may score na, hinati sa total % ng mga segment na yon. 0 ang segment na walang score ang candidate.</small></p>')},
+Design(){return card('Event',field('Title',inp('data-k="title"',s.title))+field('Subtitle',inp('data-k="sub"',s.sub))+field('Color',sel('data-k="theme"',['royal','ruby','sapphire','emerald','rose'],s.theme))+field('Segment sa main screen',sel('data-k="showSeg"',[['yes','Ipakita'],['no','Itago']],s.showSeg)))
++card('Logo at background',field('School logo',file('data-k="schoolLogo"'))+field('College logo',file('data-k="collegeLogo"'))+field('Background image',file('data-k="bgImg"'))+field('Background video file name',inp('data-k="bg"',s.bg,'bg.mp4'))+`<p>${btn('data-do="nobg"','Remove background')}</p>`)
++card('Crowns',s.crowns.map((c,i)=>`<div class="row" data-list="crowns" data-i="${i}">${sel('data-f="type"',[['female','Pambabae'],['male','Panlalaki'],['lgbt','LGBTQ+']],c.type)}${file('data-f="img"')}${btn('data-do="del"','✕')}</div>`).join('')+btn('data-do="crowns"','+ Add crown'))
++card('Laki at hugis ng screen',field('Hugis',sel('data-k="ratio"',[['auto','Auto'],['16/9','16:9'],['4/3','4:3'],['5/4','5:4'],['1/1','Square'],['custom','Custom']],s.ratio))+`<div class="grid">${field('Custom width',inp('data-k="cw"',s.cw))}${field('Custom height',inp('data-k="ch"',s.ch))}</div>`+[['zd','Diamond'],['zc','Crowns'],['zt','Title'],['zl','Logo'],['zb','Score bar'],['y','Baba ng main'],['zs','Buong screen']].map(([k,n])=>field(n,`<input type="range" data-k="${k}" min="${k=='y'?0:50}" max="${k=='y'?30:k=='zs'?100:150}" value="${s[k]}">`)).join(''))}};
+const total=()=>{if($('tot')){const n=s.segments.reduce((a,g)=>a+(+g.p||0),0);$('tot').textContent=n+'%'+(n==100?'':' (dapat 100%)')}};
+function render(){const setup=tab!='Score'&&tab!='Results'&&tab!='Show';$('nav').innerHTML=[['Score','① Score'],['Results','② Results'],['Show','③ Show'],['Candidates','⚙ Setup']].map(([k,n])=>btn(`data-tab="${k}"`,n,k=='Candidates'?setup:k==tab)).join('');
+ $('main').innerHTML=(setup?`<div class="chips">${['Candidates','Judges','Segments','Design','Extras'].map(x=>btn(`data-tab="${x}"`,x,x==tab)).join('')}</div>`:'')+pages[tab]();$('now').textContent=names[s.view];total();hydrate()}
+$('app').addEventListener('toggle',e=>{if(e.target.open)openI=e.target.dataset.i},true);
+const shrink=(f,max)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/webp',.82))};i.onerror=no;i.src=URL.createObjectURL(f)});
+$('app').oninput=e=>{const el=e.target,id=el.dataset.sc;if(el.type=='range'){s[el.dataset.k]=+el.value;return push()}if(!id)return;const o=s.scores[s.segment+'|'+s.cur]??={},v=el.value;
+ if(v==='')delete o[id];else{o[id]=Math.min(10,Math.max(0,+v));if(+v>10||+v<0)el.value=o[id]}$('av').textContent=fmt(avg(s,s.cur));push()};
+$('app').onchange=async e=>{const el=e.target,d=el.dataset,row=el.closest('[data-list]');if(d.sc||d.x||el.type=='range')return;
+ if(d.cat!=null){const old=s.cats[d.cat],v=el.value.trim();if(!v||s.cats.includes(v)){el.value=old;return}s.cats[d.cat]=v;s.cands.forEach(c=>{if(c.cat===old)c.cat=v});if(s.rankCat===old)s.rankCat=v;push();return render()}
+ if(d.seg!=null){const g=s.segments[d.seg],v=el.value.replace(/\|/g,'').trim();if(!v||s.segments.some(x=>x.n===v)){el.value=g.n;return}
+  for(const k of Object.keys(s.scores)){const[n,id]=k.split('|');if(n===g.n){s.scores[v+'|'+id]=s.scores[k];delete s.scores[k]}}
+  if(s.segment===g.n)s.segment=v;g.n=v;return push()}
+ const obj=row?s[row.dataset.list][row.dataset.i]:s,k=d.f||d.k;
+ if(el.type=='file'){if(!el.files[0])return;try{st('Uploading…');const data=await shrink(el.files[0],k=='bgImg'?1600:500),id='i'+Date.now();await write(id,data,pw);cache[id]=data;obj[k]=id}catch(x){return st('Upload failed. Try mas maliit na image.')}}
+ else obj[k]=el.value;
+ if(d.k=='cur')s.view='main';push();total();if(tab=='Score'||tab=='Results'||tab=='Show'||el.type=='file')render()};
+$('app').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.x)return;const{view,do:act,tab:tb,segPick,i}=b.dataset;
+ if(tb){tab=tb;render();return scrollTo(0,0)}
+ if(['clear','del','delseg'].includes(act)&&!b.dataset.ok){b.dataset.ok=1;return b.textContent='Sure?'}
+ if(view)s.view=view;
+ else if(segPick!=null){s.segment=segPick;s.view='main'}
+ else if(act=='prev'||act=='next'){const n=s.cands.length;if(!n)return;const x=s.cands.findIndex(c=>c.id==s.cur);s.cur=s.cands[(x+(act=='next'?1:n-1))%n].id;s.view='main'}
+ else if(act=='clear')delete s.scores[s.segment+'|'+s.cur];
+ else if(act=='segoff'){const n=b.dataset.n;s.tallyOff=s.tallyOff.includes(n)?s.tallyOff.filter(x=>x!==n):[...s.tallyOff,n]}
+ else if(act=='nobg')s.bg=s.bgImg='';
+ else if(act=='addcat'){let n=s.cats.length+1;while(s.cats.includes('Category '+n))n++;s.cats.push('Category '+n)}
+ else if(act=='delcat'){const c=s.cats[i];if(s.cats.length<2||s.cands.some(x=>x.cat===c))return st('Hindi ma-delete: may candidate pa dito.');s.cats.splice(i,1);if(s.rankCat===c)s.rankCat=s.cats[0]}
+ else if(act=='addseg'){let n=s.segments.length+1;while(s.segments.some(g=>g.n==='Segment '+n))n++;s.segments.push({n:'Segment '+n,p:0})}
+ else if(act=='delseg'){if(s.segments.length<2)return st('Kailangan may kahit isang segment.');const[g]=s.segments.splice(i,1);Object.keys(s.scores).forEach(k=>{if(k.split('|')[0]===g.n)delete s.scores[k]});if(s.segment===g.n)s.segment=s.segments[0].n}
+ else if(act=='del'){const r=b.closest('[data-list]');s[r.dataset.list].splice(r.dataset.i,1)}
+ else{const id=act[0]+Date.now();s[act].push(act=='crowns'?{type:'female',img:''}:act=='cands'?{id,num:String(s.cands.length+1),name:'New candidate',year:'1st Year',cat:s.cats[0],img:''}:{id,name:'New judge',img:''})}
+ if(act=='cands')openI=s.cands.length-1;push();render()};
+async function enter(p){try{if(!await login(p))return $('err').textContent='Mali ang password, o wala pang ADMIN_PASSWORD sa Vercel.';s=await load();
+ for(const n of [s.segment,...Object.keys(s.scores).map(k=>k.split('|')[0])])if(n&&!s.segments.some(g=>g.n===n))s.segments.push({n,p:0});
+ pw=p;sessionStorage.setItem('pw',p);$('gate').hidden=true;$('app').hidden=false;render()}catch(e){$('err').textContent='Hindi maka-connect. Check internet at Redis setup.'}}
+$('go').onclick=()=>enter($('pw').value);$('pw').onkeydown=e=>e.key=='Enter'&&enter($('pw').value);
+if(sessionStorage.getItem('pw'))enter(sessionStorage.getItem('pw'));
+</script>
+<script src="extra-admin.js"></script>
