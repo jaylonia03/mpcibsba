@@ -79,3 +79,5 @@ $('app').addEventListener('change',e=>{if(e.target.dataset.k?.startsWith('f')&&t
 $('app').addEventListener('click',e=>{if(e.target.closest('[data-x="fontreset"]')){for(const k of ['fTitle','fSub','fSeg','fHead','fNum','fBody','fIntro','fAdmin'])delete s[k];adminFont();push();render()}});
 const fontRender=render;render=()=>{fontRender();adminFont()};
 if(s)render();
+const colorBase=pages.Design;
+pages.Design=()=>colorBase().replace('<option value="royal"',`<option value="auto" ${s.theme=='auto'?'selected':''}>Original ng style</option><option value="royal"`);
