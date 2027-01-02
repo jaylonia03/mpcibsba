@@ -144,3 +144,28 @@ h1{font-family:var(--fTitle)!important;text-transform:none;letter-spacing:0;font
 </style>`);
 const fontExtra=extra;
 extra=s=>{for(const k in FONTS)document.body.style.setProperty('--'+k,`'${s[k]||FONTS[k]}'`);fontExtra(s)};
+// full screen button at mas magaan na sponsor strip
+document.head.insertAdjacentHTML('beforeend',`<style>
+#fsb{position:fixed;right:2cqw;top:2cqh;z-index:30;padding:10px 18px;border:0;border-radius:10px;background:#f6d27a;color:#1c1002;font:700 16px system-ui,sans-serif;cursor:pointer;transition:opacity .4s}
+#fsb.off{opacity:0;pointer-events:none}html.idle,html.idle *{cursor:none}
+#strip{transform:translateZ(0);contain:strict}#scene{will-change:transform}#scene circle.tw:nth-of-type(2n){animation:none}
+#track{will-change:transform;animation-name:mq3}@keyframes mq3{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+</style>`);
+const fsb=document.createElement('button');fsb.id='fsb';fsb.textContent='⛶ Full screen';document.body.appendChild(fsb);
+fsb.onclick=()=>document.documentElement.requestFullscreen?.().catch(()=>{});
+let idleT;const wake=()=>{document.documentElement.classList.remove('idle');fsb.classList.toggle('off',!!document.fullscreenElement);clearTimeout(idleT);idleT=setTimeout(()=>{fsb.classList.add('off');document.documentElement.classList.add('idle')},3000)};
+['mousemove','pointerdown','fullscreenchange'].forEach(e=>document.addEventListener(e,wake));wake();
+let spKey='';const stripExtra=extra;
+extra=s=>{stripExtra(s);const k=JSON.stringify(s.sponsors);
+ if(k!==spKey&&document.body.classList.contains('strip')){spKey=k;setTimeout(()=>{const t=document.getElementById('track');t.style.animationDuration=Math.max(15,t.scrollWidth/2/(innerWidth*.05))+'s'},700)}};
+// color sa lahat ng style ('auto' = original na kulay ng style)
+const T='body:not([data-theme=auto])',mix=(c,p,w='transparent')=>`color-mix(in srgb,var(${c}) ${p}%,${w})`;
+document.head.insertAdjacentHTML('beforeend',`<style>
+${T} #alt:is(.galaxy,.world,.runway,.petals,.aurora,.curtain){background:radial-gradient(ellipse at 50% 45%,var(--b),var(--a) 75%)}
+${T} .aur,${T} .band{--k:${mix('--b',80)}!important}${T} .aur:nth-of-type(2),${T} .band:nth-of-type(even){--k:${mix('--c',40)}!important}
+${T} #alt .petal{background:${mix('--b',35,'white')}}
+${T} #alt .drape{background:repeating-linear-gradient(90deg,var(--a),var(--b) 3cqw,var(--a) 6cqw)}${T} #alt .val{background:repeating-radial-gradient(circle at 50% 0,var(--b) 0 3cqw,var(--a) 5cqw);border-color:var(--c)}
+${T} #alt.deco{background:var(--a)}${T} .sun{background:repeating-conic-gradient(${mix('--b',80)} 0 3deg,#0000 3deg 12deg)}${T} .ring{border-color:var(--c)}
+${T} .floor{background-color:var(--a)}
+${T} #intro{background:radial-gradient(var(--b),var(--a) 45%,#000)}
+</style>`);
